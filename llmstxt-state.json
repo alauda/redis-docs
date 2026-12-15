@@ -38,7 +38,7 @@
     "docs/en/apis/kubernetes_apis/index.mdx": {
       "sha256": "92f748f3892a616e69d1c7ec8f3eae4b2befbea40527458501e4e5a56e16a52e",
       "size": 111,
-      "description": "Index page for the Kubernetes APIs reference, providing a navigation overview of the Custom Resource Definitions (Redis, RedisUser, ActiveRedisConnection) exposed by the Alauda Cache Service for Redis OSS Operator.",
+      "description": "Index page for the Kubernetes APIs reference, providing a navigation overview of the Custom Resource Definitions (Redis, RedisUser, ActiveRedisConnection) exposed by the Alauda Data Services Cache E1 Operator.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     },
@@ -73,7 +73,7 @@
     "docs/en/architecture.mdx": {
       "sha256": "a91ff46f1fd36dacaddb34213deabc5814e434e15628110ee01619765f315a96",
       "size": 3800,
-      "description": "Compares Alauda Cache Service for Redis OSS's two deployment architectures: Sentinel Mode (master-replica replication with automatic failover monitored by Redis Sentinel) and Cluster Mode (horizontally scaled sharding via hash slots and consistent hashing). Includes a selection matrix covering horizontal scalability, dataset size beyond 8GB, multi-key transactions, and read-replica workloads to guide choosing between the two architectures.",
+      "description": "Compares Alauda Data Services Cache E1's two deployment architectures: Sentinel Mode (master-replica replication with automatic failover monitored by Redis Sentinel) and Cluster Mode (horizontally scaled sharding via hash slots and consistent hashing). Includes a selection matrix covering horizontal scalability, dataset size beyond 8GB, multi-key transactions, and read-replica workloads to guide choosing between the two architectures.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     },
@@ -108,7 +108,7 @@
     "docs/en/functions/40-accessmethod.mdx": {
       "sha256": "295c8a9bf567144efbaf22e70fa4604ad208e22913f3ff86b648bebd7406a298",
       "size": 3941,
-      "description": "Documents connection strategies for Alauda Cache Service for Redis OSS, distinguishing internal access (DNS-based or IP-based intra-cluster routing) from external access via NodePort or LoadBalancer. Explains why NodePort cannot be fronted by an additional load balancer and is unsuitable for multi-NIC nodes, and describes how Sentinel clients use the fixed master group name `mymaster` while Cluster clients bootstrap from any node to learn slot topology.",
+      "description": "Documents connection strategies for Alauda Data Services Cache E1, distinguishing internal access (DNS-based or IP-based intra-cluster routing) from external access via NodePort or LoadBalancer. Explains why NodePort cannot be fronted by an additional load balancer and is unsuitable for multi-NIC nodes, and describes how Sentinel clients use the fixed master group name `mymaster` while Cluster clients bootstrap from any node to learn slot topology.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     },
@@ -129,7 +129,7 @@
     "docs/en/functions/70-backup-restore.mdx": {
       "sha256": "d7d66525c0a0d3a4f04e0de4796b2eb3b490b8365b1df7a35e3a5df8a742a29b",
       "size": 2959,
-      "description": "Describes the two backup backends offered by Alauda Cache Service for Redis OSS: S3-compatible object storage and PVC-based storage requiring `ReadWriteMany` (NFS, Ceph). Walks through the Web Console flows for taking immediate snapshots, scheduling automatic backups with retention policies, and restoring a backup into a new Redis instance until it reaches the `Running` state.",
+      "description": "Describes the two backup backends offered by Alauda Data Services Cache E1: S3-compatible object storage and PVC-based storage requiring `ReadWriteMany` (NFS, Ceph). Walks through the Web Console flows for taking immediate snapshots, scheduling automatic backups with retention policies, and restoring a backup into a new Redis instance until it reaches the `Running` state.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     },
@@ -262,28 +262,28 @@
     "docs/en/installation.mdx": {
       "sha256": "af0708a3fae10d164717cdd32e9114c0187e05b7dcee04a7aabe9ef3eef3014f",
       "size": 4486,
-      "description": "Step-by-step installation guide for deploying Alauda Cache Service for Redis OSS through the Web Console, including the optional Alauda Container Platform Data Services Essentials plugin (installed on the `global` cluster via Marketplace > Cluster Plugins) and the RDS Framework Operator (installed via OperatorHub with stable channel, Cluster install mode, and Manual upgrade strategy). Lists prerequisites such as obtaining the platform-compatible installation package and publishing it to target clusters.",
+      "description": "Step-by-step installation guide for deploying Alauda Data Services Cache E1 through the Web Console, including the optional Alauda Container Platform Data Services Essentials plugin (installed on the `global` cluster via Marketplace > Cluster Plugins) and the RDS Framework Operator (installed via OperatorHub with stable channel, Cluster install mode, and Manual upgrade strategy). Lists prerequisites such as obtaining the platform-compatible installation package and publishing it to target clusters.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     },
     "docs/en/intro.mdx": {
       "sha256": "219521dd32eaf7077b07b9356934d30c4b9bf4d3b131aedabe5adf84ec777267",
       "size": 3402,
-      "description": "Introduces Redis OSS as an in-memory data structure store and presents Alauda Cache Service for Redis OSS as a Kubernetes-native Operator that manages Redis lifecycles declaratively. Highlights key features: Standalone/Sentinel/Cluster modes, support for Redis 5.0/6.0/7.2, Redis ACL (6.0+), TLS encryption, NodePort and LoadBalancer access, IPv4/IPv6, online horizontal/vertical scaling, graceful upgrades, NodeSelector/Toleration/Affinity scheduling, rolling shard adjustments, zero-downtime upgrades, and hot ConfigMap-driven configuration updates.",
+      "description": "Introduces Redis OSS as an in-memory data structure store and presents Alauda Data Services Cache E1 as a Kubernetes-native Operator that manages Redis lifecycles declaratively. Highlights key features: Standalone/Sentinel/Cluster modes, support for Redis 5.0/6.0/7.2, Redis ACL (6.0+), TLS encryption, NodePort and LoadBalancer access, IPv4/IPv6, online horizontal/vertical scaling, graceful upgrades, NodeSelector/Toleration/Affinity scheduling, rolling shard adjustments, zero-downtime upgrades, and hot ConfigMap-driven configuration updates.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     },
     "docs/en/lifecycle_policy.mdx": {
       "sha256": "384c094dbd635f6964e583e0240c958d90325b84d899e9629b7f761ed3697eca",
       "size": 1197,
-      "description": "Publishes the support timeline for Alauda Cache Service for Redis OSS releases (v4.1.x released 2025-08-22, end of support 2027-08-30) and the maintenance policy covering patch/minor release cadence, upstream Redis CVE and bug patch tracking, operator security updates, and upgrade assistance during the maintenance window.",
+      "description": "Publishes the support timeline for Alauda Data Services Cache E1 releases (v4.1.x released 2025-08-22, end of support 2027-08-30) and the maintenance policy covering patch/minor release cadence, upstream Redis CVE and bug patch tracking, operator security updates, and upgrade assistance during the maintenance window.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     },
     "docs/en/release_notes.mdx": {
       "sha256": "eedfed3c90e0cbb36a50190645ef8aa94700a08ca0213a4f559651cbbf9f80c2",
       "size": 2578,
-      "description": "Release notes for Alauda Cache Service for Redis OSS v4.1.0 and v4.0.0, with a compatibility matrix mapping product versions to Redis server versions (5.0.14, 6.0.20, 7.2.10/7.2.x) and ACP versions. v4.1.0 introduces alpha Redis disaster recovery (data sync, monitoring/alerts, failover, source management) and intra-cluster/inter-cluster access method switching; v4.0.0 decouples the component lifecycle from the platform, adds real-time logs on the details page, and supports LoadBalancer external access (with MetalLB recommended for address pools).",
+      "description": "Release notes for Alauda Data Services Cache E1 v4.1.0 and v4.0.0, with a compatibility matrix mapping product versions to Redis server versions (5.0.14, 6.0.20, 7.2.10/7.2.x) and ACP versions. v4.1.0 introduces alpha Redis disaster recovery (data sync, monitoring/alerts, failover, source management) and intra-cluster/inter-cluster access method switching; v4.0.0 decouples the component lifecycle from the platform, adds real-time logs on the details page, and supports LoadBalancer external access (with MetalLB recommended for address pools).",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     },
@@ -304,7 +304,7 @@
     "docs/en/upgrade.mdx": {
       "sha256": "eef28fd2ab70d3ddded4413c2d5d1fcab2d8e56b8f41f70f451076d5d8ca3d74",
       "size": 3053,
-      "description": "Upgrade guidance for Alauda Cache Service for Redis OSS covering semantic versioning compatibility (patch/minor backward-compatible, major may break), prerequisites (Ready instance status, resource headroom, backups), and a tested upgrade matrix mapping v4.0.x and v4.1.0 to Redis server versions, ACP versions, and supported Kubernetes versions (1.28-1.32). Documents minor/patch/major upgrade strategies, automatic vs. manual execution modes, and operational considerations such as downtime planning, rollback, and post-upgrade validation.",
+      "description": "Upgrade guidance for Alauda Data Services Cache E1 covering semantic versioning compatibility (patch/minor backward-compatible, major may break), prerequisites (Ready instance status, resource headroom, backups), and a tested upgrade matrix mapping v4.0.x and v4.1.0 to Redis server versions, ACP versions, and supported Kubernetes versions (1.28-1.32). Documents minor/patch/major upgrade strategies, automatic vs. manual execution modes, and operational considerations such as downtime planning, rollback, and post-upgrade validation.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T10:38:18Z"
     }
