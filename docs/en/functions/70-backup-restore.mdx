@@ -7,7 +7,7 @@ sourceSHA: 9c95e7d9fb50f09a7876e8fd94ebb61443a7736c873510baea5cb0cb18d7d5e6
 
 Implementing a robust backup strategy is essential for data protection. Regular backups provide recovery options in case of database anomalies or data corruption incidents.
 
-Alauda Cache Service E1 supports two backup methodologies:
+Alauda Data Services Cache E1 supports two backup methodologies:
 
 * **S3 Backup:** Stores backup data in S3-compatible object storage systems, providing scalable and durable off-cluster backup capabilities.
 * **PVC Backup:** Utilizes Kubernetes PersistentVolumeClaims to store backup data on persistent volumes. The backup volume is created with the `ReadWriteOnce` access mode by default, so node-local block storage can be used; a `ReadWriteMany` provider such as NFS or Ceph is accepted but is not required. Set `spec.accessModes` on `RedisBackup` or `RedisClusterBackup` to request a different access mode.
@@ -26,7 +26,7 @@ An immediate backup creates a point-in-time snapshot of your running Redis insta
 
 <Tabs>
   <Tab label="Web Console">
-    1. In the left navigation panel, click **Redis**.
+    1. In the left navigation panel, click **Alauda Data Services Cache E1**.
 
     2. Click on ***Namespace Name***.
 
@@ -46,7 +46,7 @@ Automatic backups allow you to schedule regular, recurring backups of your Redis
 
 <Tabs>
   <Tab label="Web Console">
-    1. In the left navigation panel, click **Redis**.
+    1. In the left navigation panel, click **Alauda Data Services Cache E1**.
 
     2. Click on ***Namespace Name***.
 
@@ -74,7 +74,7 @@ The restore path is chosen by the instance's bundle version, not by the backup's
 
 <Tabs>
   <Tab label="Web Console">
-    1. In the left navigation panel, click **Redis**.
+    1. In the left navigation panel, click **Alauda Data Services Cache E1**.
 
     2. Click on ***Namespace Name***.
 

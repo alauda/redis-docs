@@ -1,9 +1,9 @@
 # llms.txt Generator Configuration for alauda/redis-docs
-project_name: "Alauda Cache Service E1 Docs"
-summary: "Documentation for Alauda Cache Service E1: architecture, installation, lifecycle, upgrades, and operational how-tos."
+project_name: "Alauda Data Services Cache E1 Docs"
+summary: "Documentation for Alauda Data Services Cache E1: architecture, installation, lifecycle, upgrades, and operational how-tos."
 body: |
   This index covers user-facing documentation under docs/en/ for managing
-  Alauda Cache Service E1 instances on Alauda Container Platform: installation,
+  Alauda Data Services Cache E1 instances on Alauda Container Platform: installation,
   architecture, Kubernetes API references, function guides (creation, access,
   scaling, monitoring, disaster recovery), how-to guides, and troubleshooting.
 
