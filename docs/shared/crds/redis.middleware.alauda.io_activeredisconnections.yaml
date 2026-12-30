@@ -71,7 +71,9 @@ spec:
                 minItems: 1
                 type: array
               enableTLS:
-                description: EnableTLS enable tls for redis connection.
+                description: |-
+                  EnableTLS has no effect: the operator does not read it. The connection to the
+                  remote datacenter is not encrypted, whatever this field is set to.
                 type: boolean
               instance:
                 description: Instance is the instance name of local redis.
@@ -80,9 +82,22 @@ spec:
               pause:
                 default: false
                 description: |-
-                  Pause is used to pause the active redis connection.
-                  When set to true, the active redis connection will not be established.
-                  This is useful for maintenance or temporary disabling of the connection.
+                  Pause stops this instance from replicating the upstream's writes and keeps
+                  the connection object. While it is true, the operator removes the peer link
+                  from every node of the instance, as teardownPolicy Detach does, and does not
+                  wire it again. Only this direction stops: a connection from the other
+                  datacenter back to this one has its own switch.
+
+                  Setting it back to false is like creating the connection again, not a
+                  continuation from where it stopped. On Redis 7.2 and later the upstream sends
+                  what it holds once more and this instance keeps its own writes. A key deleted
+                  on the upstream meanwhile can stay here if the pause outlasts the time the
+                  upstream keeps deletions, 10 minutes by default. On Redis 6.0 a full
+                  synchronization replaces all data of this instance, its own writes included.
+
+                  The upstream keeps the writes it could not deliver, up to 50 GiB by default,
+                  so a long pause can fill its volume. A paused connection has no peer record
+                  left that a later teardownPolicy Decommission could release.
                 type: boolean
               peerPort:
                 description: |-
@@ -150,6 +165,14 @@ spec:
                     format: int64
                     type: integer
                 type: object
+              pauseEnforced:
+                description: |-
+                  PauseEnforced records that this connection is managed by an operator that
+                  acts on spec.pause. Earlier operators ignored the field, so a connection they
+                  left with pause set to true was replicating all the same. The first operator
+                  that acts on it sets such a value back to false once, so that an operator
+                  upgrade does not stop a working link, and records that here.
+                type: boolean
               shards:
                 description: |-
                   Role          string  `json:"role,omitempty"`
