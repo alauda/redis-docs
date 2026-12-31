@@ -12,6 +12,10 @@ title: Introduction
 Cross-datacenter replication is currently in `alpha`. If you plan to use this solution in a production environment, please use it in conjunction with features such as alerting and regular backups. At the same time, disaster recovery switching requires manual intervention to prevent data loss due to unknown issues.
 </Directive>
 
+<Directive type="tip" title="Recommended version: Redis 7.2">
+Use Redis `7.2` for cross-datacenter replication, in either mode. Create every new replication group on Redis `7.2`, and plan to move a group that still runs on Redis `6.0` to it. Redis `6.0` carries a frozen legacy module with limited functionality — see [Module generations and version applicability](#module-generations-and-version-applicability).
+</Directive>
+
 ## Overview
 
 The core functions of the system cover the entire replication link, including data interception, command parsing, operation log (Oplog) persistence, full and incremental data synchronization, and log slicing. The workflow begins with intercepting all write operations at the command execution entry point. Subsequently, the system deeply parses the commands and converts them into an idempotent, structured Oplog format. These logs are efficiently persisted to the local disk, forming a complete and reliable history of data changes, which provides a solid foundation for subsequent data recovery and failover.
@@ -42,7 +46,7 @@ Starting with Alauda Data Services Cache E1 v5.1.0, cross-datacenter replication
 | Losing a datacenter | Manual failover — break the link, promote a downstream, redirect clients. | No promotion step — redirect clients to a surviving member. |
 | Concurrent conflicting writes | Do not arise while writes stay on the upstream. | Continuous, and resolved automatically by the module. |
 | Synchronized clocks across datacenters | Not required. | **Required.** |
-| Redis versions | `6.0`, `7.2` | `7.2` only |
+| Redis versions | `7.2` (recommended), `6.0` | `7.2` only |
 
 Each mode has its own pages: [Disaster Recovery](./20-disaster-recovery/index.mdx) and [Active-Active](./30-active-active/index.mdx). [Command Support](./60-commands.mdx) and [Limitations and Risks](./90-limitations.mdx) apply to both.
 
@@ -67,8 +71,16 @@ The replication module ships in two generations. Which one an instance loads is 
 
 Before v5.1 there was only one: Disaster Recovery on Redis `6.0`, introduced in v4.1.0. Redis `7.2` instances and the Active-Active mode arrived with the new module in v5.1, and the legacy generation is now maintained for existing instances only.
 
+**Redis `7.2` is the recommended version for cross-datacenter replication.**
+
+* Create every new replication group on Redis `7.2`, whichever mode it uses.
+* Plan to move a group that already runs on Redis `6.0` to Redis `7.2`. The procedure is [Upgrade a Disaster Recovery Group from Redis 6.0 to Redis 7.2](./20-disaster-recovery/40-upgrade-6.0-to-7.2.mdx).
+
+The legacy module on Redis `6.0` has limited functionality, as the table below shows, and it is frozen: new capabilities and improvements to replication are delivered in the new module only.
+
 | | Redis `6.0` (legacy module) | Redis `7.2` (new module) |
 |:--|:--|:--|
+| Recommendation | For existing replication groups only. Not recommended for new ones | **Recommended** |
 | Module | Frozen legacy implementation, maintained for existing instances only | Actively developed implementation |
 | Disaster Recovery (`peerof`) | Supported | Supported |
 | Active-Active (`mesh`) | Not supported | Supported |
