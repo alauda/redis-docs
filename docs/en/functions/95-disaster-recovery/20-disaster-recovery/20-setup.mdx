@@ -266,6 +266,8 @@ status:
     service_id: 0
 ```
 
+A new connection reports `Failed` for about 20 seconds, with `shard 0 is waiting for the first handshake with the upstream` in `status.message`, before it reports `Healthy`. See [What the connection status means](#connection-status).
+
 `status.shards[].status` indicates the connection status of the shard, and `status.shards[].syncStatus` indicates the data synchronization status: `PartialSync` (incremental synchronization of Oplog) or `FullSync` (RDB is being synchronized). `offset` and `opId` advance as the stream is applied — a stalled pair on a `Connected` shard is the signal to look further.
 
 `status.shards[].versionState` is the module's own verdict on the upstream's version — `unknown`, `verified`, or `violating`. A shard that is being held for version skew also carries a non-zero `versionHoldSince`.
@@ -449,6 +451,8 @@ status:
 
   > The native Redis Sentinel mode does not have the concept of shards. Here, a primary-replica pair of Sentinel is abstracted as `shard 0` to be compatible with the same data structure as the Redis cluster mode.
 
+  A new connection reports `Failed` for about 20 seconds, with `shard 0 is waiting for the first handshake with the upstream` in `status.message`, before it reports `Healthy`. See [What the connection status means](#connection-status).
+
   </Tab>
 
   <Tab label="Web Console">
@@ -486,13 +490,58 @@ Before a connection is accepted, the platform runs a set of pre-flight checks ag
 
 On Redis `7.2` the inspection dials with the peer-auth credential the data path will actually use, so a successful inspection also confirms that both datacenters carry the same credential. It additionally performs a plain TCP dial against the endpoint it resolves for the replication stream — the address in `spec.addresses[0]`, unless `spec.peerPort` splits the two.
 
+## What the connection status means \{#connection-status}
+
+| `status.status` | Meaning |
+|:----------------|:--------|
+| `Healthy` | The link of **every** shard was seen `Connected` in the last check. |
+| `Failed` | At least one shard is not connected. `status.message` gives a reason for each of them. |
+| `Paused` | The link is held on purpose, by `spec.pause` or because the upstream runs a newer Redis version. `status.message` tells which. |
+
+The operator checks a connection about every 20 seconds, so a change shows up with that delay. A connection therefore reports `Failed` for a while after it is created, and while a shard of the downstream instance has no ready primary, for example during a failover.
+
+## Pausing a connection \{#pausing-a-connection}
+
+Set `spec.pause` to stop an instance from replicating its upstream without deleting the connection:
+
+```bash
+$ kubectl -n default patch activeredisconnection conn-s6-dest-to-s6-src --type=merge --patch='{"spec": {"pause": true}}'
+```
+
+The operator removes the peer link from every node of the instance. The connection reports `Paused` once every running node has confirmed that. A node that did not answer makes it `Failed`, with the name of the pod in `status.message`; this also shows for a short time after a pod restarts. Only this direction stops: a connection from the other datacenter back to this instance has its own `spec.pause`. The upstream does not have to be reachable.
+
+Set the field back to `false` to resume:
+
+```bash
+$ kubectl -n default patch activeredisconnection conn-s6-dest-to-s6-src --type=merge --patch='{"spec": {"pause": false}}'
+```
+
+Resuming does not continue from where the link stopped. It has the effect of creating the connection again:
+
+| Redis version | What the instance receives | Writes made on this instance |
+|:--------------|:---------------------------|:-----------------------------|
+| `7.2` | The Oplog that the upstream still holds, or its whole keyspace as a merge | Kept |
+| `6.0` | A full synchronization that replaces the data set | **Lost** |
+
+On Redis `7.2`, a key that the upstream deleted during the pause can remain on this instance if the pause lasted longer than 10 minutes and the upstream has other downstream instances.
+
+<Directive type="warning" title="A long pause uses disk space on the upstream">
+The upstream keeps the Oplog that a paused instance has not received, up to 50 GiB by default. On a small volume this fills the disk, and the upstream then rejects writes. Before a long pause, make sure that the volume of the upstream has room for the writes of that time.
+</Directive>
+
+<Directive type="info" title="Upgrading with a stored `pause: true`">
+Before v5.1.2 the field had no effect, and the Web Console stored `pause: true` in connections it created. The first operator that acts on the field therefore sets a stored `true` back to `false` once, so that a working link is not stopped by the upgrade, and records a `PauseCleared` event. A value set afterwards takes effect.
+
+If you apply connections from manifests, for example with a GitOps tool, remove `pause: true` from them before the upgrade. Otherwise the tool applies it again and the link stops.
+</Directive>
+
 ## Removing a connection \{#removing-a-connection}
 
 Deleting an `ActiveRedisConnection` tears the link down according to its `spec.teardownPolicy`:
 
 | Policy | Effect | Reversible |
 |:-------|:-------|:-----------|
-| `Detach` (default) | Aborts and removes the peer link. The module keeps the peer's bookkeeping, so re-creating the connection later resumes from the retained state. | Yes |
+| `Detach` (default) | Aborts and removes the peer link. The connection can be created again later, with the effect described in [Pausing a connection](#pausing-a-connection). | Yes |
 | `Decommission` | Permanently decommissions the peer. In addition to removing the link, the module stops retaining Oplog, dead-key tombstones, and lag accounting for that peer. | No |
 
 <Directive type="warning" title="Decommission is one-way">
@@ -501,6 +550,8 @@ Deleting an `ActiveRedisConnection` tears the link down according to its `spec.t
 ```
 spec.teardownPolicy is one-way: cannot change "Decommission" back to "Detach"
 ```
+
+It needs the record of the peer that an active link has. Pausing a connection removes that record, so deleting a paused connection with `Decommission` releases nothing.
 
 The decision is recorded against the peer's `serviceID` and survives a restart. What it changes is what **this** instance keeps for that peer: its Oplog retention, tombstone garbage-collection and lag accounting for that `serviceID` are released and never re-armed. Nothing stops a connection to that peer from being created again, and one created straight away still resumes from whatever the two ends happen to hold — so re-creating the link is not a way to undo the decommission, and a peer that is meant to come back should be detached, not decommissioned.
 </Directive>

@@ -1592,7 +1592,10 @@ spec:
                         minimum: 0
                         type: integer
                       enableTLS:
-                        description: EnableTLS is the enable tls for activeredis proxy
+                        description: |-
+                          EnableTLS has no effect: the operator passes it to the proxy as TLS_ENABLED,
+                          which the proxy does not read. The proxy does not serve TLS, whatever this
+                          field is set to.
                         type: boolean
                       port:
                         description: Port custom nodeport for activeredis proxy service
@@ -1737,6 +1740,14 @@ spec:
                               format: int64
                               type: integer
                           type: object
+                        pauseEnforced:
+                          description: |-
+                            PauseEnforced records that this connection is managed by an operator that
+                            acts on spec.pause. Earlier operators ignored the field, so a connection they
+                            left with pause set to true was replicating all the same. The first operator
+                            that acts on it sets such a value back to false once, so that an operator
+                            upgrade does not stop a working link, and records that here.
+                          type: boolean
                         shards:
                           description: |-
                             Role          string  `json:"role,omitempty"`
