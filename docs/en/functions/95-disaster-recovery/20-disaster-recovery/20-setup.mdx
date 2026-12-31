@@ -20,9 +20,11 @@ In a disaster recovery group, the role of each Redis instance is not fixed; it c
 
 The setup procedure differs between the two module generations. Follow the section that matches your Redis version.
 
+Redis `7.2` is the recommended version: create new replication groups on it. The Redis `6.0` procedure is for a group that already runs on Redis `6.0`.
+
 | Redis version | Procedure | Link authentication |
 |:--------------|:----------|:--------------------|
-| `7.2` | [Redis 7.2 — new module](#redis-72--new-module) | A peer-auth `RedisUser`, bound explicitly — a dedicated `custom` account is recommended |
+| `7.2` (recommended) | [Redis 7.2 — new module](#redis-72--new-module) | A peer-auth `RedisUser`, bound explicitly — a dedicated `custom` account is recommended |
 | `6.0` | [Redis 6.0 — legacy module](#redis-60--legacy-module) | The instance's `default` account, bound automatically |
 
 <Directive type="warning" title="Both ends must run the same Redis version">
@@ -277,7 +279,9 @@ status:
 ## Redis 6.0 — legacy module \{#redis-60--legacy-module}
 
 <Directive type="warning" title="Legacy implementation">
-Redis `6.0` carries the frozen legacy module, kept for compatibility with existing instances. It supports Disaster Recovery only — no Active-Active mode, and no module-level peer authentication. Enabling replication on Redis `6.0` returns an admission warning recommending Redis `7.2`. For new deployments, use Redis `7.2`.
+Redis `6.0` carries the frozen legacy module, kept for compatibility with existing instances. It supports Disaster Recovery only — no Active-Active mode, and no module-level peer authentication. Enabling replication on Redis `6.0` returns an admission warning recommending Redis `7.2`.
+
+Redis `7.2` is the recommended version. Use it for new deployments, and plan to move an existing Redis `6.0` group to it — see [Upgrade a Disaster Recovery Group from Redis 6.0 to Redis 7.2](./40-upgrade-6.0-to-7.2.mdx).
 </Directive>
 
 ### Upstream side

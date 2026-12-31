@@ -20,7 +20,7 @@ Redis `6.0` runs the legacy module, which supports Disaster Recovery only, repli
 
 | | Disaster Recovery (`peerof`) | Active-Active (`mesh`) |
 |:--|:--|:--|
-| Redis versions | `6.0`, `7.2` | `7.2` |
+| Redis versions | `7.2` (recommended), `6.0` | `7.2` |
 | Refused with an error (Redis `7.2`) | `MOVE`, `SWAPDB`, `RESTORE` always; `FLUSHALL`/`FLUSHDB` while any peer is attached | Identical |
 | Executed locally, never replicated | Identical on Redis `7.2` — see [Executed locally, never replicated](#executed-locally-never-replicated) | Identical |
 | Replicated write commands | Identical on Redis `7.2`; a smaller set on Redis `6.0` | Identical to Redis `7.2` Disaster Recovery |

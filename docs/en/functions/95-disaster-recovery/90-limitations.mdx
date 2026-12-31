@@ -10,6 +10,20 @@ title: Limitations and Risks
 
 Unless a limitation is marked as applying to a specific Redis version, it applies to both module generations. See [Module generations and version applicability](./10-intro.mdx#module-generations-and-version-applicability) for what distinguishes them.
 
+## Recommended Redis version
+
+Use Redis `7.2` for cross-datacenter replication. Create new replication groups on it, and plan to move a group that still runs on Redis `6.0` to it — see [Upgrade a Disaster Recovery Group from Redis 6.0 to Redis 7.2](./20-disaster-recovery/40-upgrade-6.0-to-7.2.mdx).
+
+Redis `6.0` carries the legacy module. It is frozen, so improvements to replication are delivered in the new module only, and it has limitations that the new module does not:
+
+* It replicates `FLUSHALL` and `FLUSHDB`, so a flush on the upstream also empties every downstream instance.
+* It replicates `MOVE`, `SWAPDB`, and `RESTORE`, whose effect cannot be made to converge across peers.
+* It has no peer authentication at the module level.
+* It accepts only IP addresses for a connection.
+* It replicates a smaller command set, and it does not support Active-Active mode.
+
+The sections below mark the limitations that apply to one Redis version only.
+
 ## Topology limitations
 
 ### Both ends of a replication group must run the same Redis version
